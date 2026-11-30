@@ -87,7 +87,6 @@ jobs:
           import android.app.Activity;
           import android.content.ComponentName;
           import android.content.Intent;
-          import android.net.Uri;
           import android.os.Bundle;
           import android.widget.Toast;
 
@@ -96,12 +95,9 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
-                  String lastError = "";
-
                   ComponentName[] components = {
-                      new ComponentName("com.android.systemui", "com.sony.dtv.systemui.quicklauncher.LaunchActivity"),
-                      new ComponentName("com.sony.dtv.tvx", "com.sony.dtv.tvx.InputActivity"),
-                      new ComponentName("com.sony.dtv.inputsource", "com.sony.dtv.inputsource.InputSourceActivity")
+                      new ComponentName("com.sony.dtv.inputsource", "com.sony.dtv.inputsource.InputSourceActivity"),
+                      new ComponentName("com.sony.dtv.scritch", "com.sony.dtv.scritch.InputActivity")
                   };
 
                   boolean launched = false;
@@ -113,25 +109,11 @@ jobs:
                           startActivity(i);
                           launched = true;
                           break;
-                      } catch (Exception e) {
-                          lastError = cn.getClassName() + ": " + e.getClass().getSimpleName();
-                      }
+                      } catch (Exception ignored) {}
                   }
 
                   if (!launched) {
-                      try {
-                          Intent tvIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://android.media.tv/passthrough"));
-                          tvIntent.setComponent(new ComponentName("com.sony.dtv.tvx", "com.sony.dtv.tvx.MainActivity"));
-                          tvIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(tvIntent);
-                          launched = true;
-                      } catch (Exception e) {
-                          lastError = "tvx.MainActivity: " + e.getClass().getSimpleName();
-                      }
-                  }
-
-                  if (!launched) {
-                      Toast.makeText(this, "Failed: " + lastError, Toast.LENGTH_LONG).show();
+                      Toast.makeText(this, "No direct Sony input activity available", Toast.LENGTH_LONG).show();
                   }
 
                   finish();
