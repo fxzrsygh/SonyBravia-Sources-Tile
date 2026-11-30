@@ -85,29 +85,17 @@ jobs:
           package com.custom.tvsources;
 
           import android.app.Activity;
-          import android.app.Instrumentation;
+          import android.content.ComponentName;
+          import android.content.Intent;
           import android.os.Bundle;
-          import android.view.KeyEvent;
+          import android.widget.Toast;
 
           public class MainActivity extends Activity {
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  new Thread(() -> {
-                      try {
-                          new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_TV_INPUT);
-                      } catch (Exception ignored) {}
-                  }).start();
-                  finish();
-              }
-          }
-          EOF
 
-          gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: TV-Sources-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+                  String[][] targets = {
+                      {"com.sony.dtv.tvx", "com.sony.dtv.tvx.InputActivity"},
+                      {"com.sony.dtv.inputsource", "com.sony.dtv.inputsource.InputSourceActivity"},
+                      {"com.sony.dtv.scritch", "com.sony.dtv.scritch.InputActivity
