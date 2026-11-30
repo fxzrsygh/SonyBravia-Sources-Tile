@@ -19,7 +19,7 @@ jobs:
 
       - name: Generate Minimal Android Project & Build APK
         run: |
-          mkdir -p app/src/main/java/com/custom/tvsources
+          mkdir -p app/src/main/java/com/custom/tvsources app/src/main/res/drawable
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "TVSources"
@@ -61,15 +61,57 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > app/src/main/res/drawable/ic_sources.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#141414" />
+                      <corners android:radius="16dp" />
+                  </shape>
+              </item>
+              <item
+                  android:width="56dp"
+                  android:height="56dp"
+                  android:gravity="center">
+                  <vector
+                      android:width="56dp"
+                      android:height="56dp"
+                      android:viewportWidth="24"
+                      android:viewportHeight="24">
+                      <path
+                          android:strokeColor="#FFFFFF"
+                          android:strokeWidth="2.4"
+                          android:strokeLineCap="round"
+                          android:strokeLineJoin="round"
+                          android:fillColor="#00000000"
+                          android:pathData="M18,13v6a2,2 0 0,1 -2,2H5a2,2 0 0,1 -2,-2V8a2,2 0 0,1 2,-2h6" />
+                      <path
+                          android:strokeColor="#FFFFFF"
+                          android:strokeWidth="2.4"
+                          android:strokeLineCap="round"
+                          android:strokeLineJoin="round"
+                          android:fillColor="#00000000"
+                          android:pathData="M15,3h6v6M10,14L21,3" />
+                  </vector>
+              </item>
+          </layer-list>
+          EOF
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-feature android:name="android.software.leanback" android:required="false" />
               <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-              <application android:label="Sources">
+              <application
+                  android:label="Sources"
+                  android:icon="@drawable/ic_sources"
+                  android:banner="@drawable/ic_sources">
                   <activity
                       android:name=".MainActivity"
                       android:theme="@android:style/Theme.NoDisplay"
+                      android:icon="@drawable/ic_sources"
+                      android:banner="@drawable/ic_sources"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
