@@ -87,6 +87,7 @@ jobs:
           import android.app.Activity;
           import android.content.ComponentName;
           import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
           import android.widget.Toast;
 
@@ -95,37 +96,42 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
-                  String[][] targets = {
-                      {"com.sony.dtv.tvx", "com.sony.dtv.tvx.InputActivity"},
-                      {"com.sony.dtv.inputsource", "com.sony.dtv.inputsource.InputSourceActivity"},
-                      {"com.sony.dtv.scritch", "com.sony.dtv.scritch.InputActivity"},
-                      {"com.google.android.tv", "com.android.tv.MainActivity"}
+                  String lastError = "";
+
+                  ComponentName[] components = {
+                      new ComponentName("com.android.systemui", "com.sony.dtv.systemui.quicklauncher.LaunchActivity"),
+                      new ComponentName("com.sony.dtv.tvx", "com.sony.dtv.tvx.InputActivity"),
+                      new ComponentName("com.sony.dtv.inputsource", "com.sony.dtv.inputsource.InputSourceActivity")
                   };
 
                   boolean launched = false;
-                  for (String[] target : targets) {
+                  for (ComponentName cn : components) {
                       try {
-                          Intent intent = new Intent();
-                          intent.setComponent(new ComponentName(target[0], target[1]));
-                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(intent);
+                          Intent i = new Intent(Intent.ACTION_MAIN);
+                          i.setComponent(cn);
+                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(i);
                           launched = true;
                           break;
-                      } catch (Exception ignored) {}
+                      } catch (Exception e) {
+                          lastError = cn.getClassName() + ": " + e.getClass().getSimpleName();
+                      }
                   }
 
                   if (!launched) {
                       try {
-                          Intent fallback = new Intent("android.intent.action.VIEW");
-                          fallback.setType("vnd.android.cursor.dir/channel");
-                          fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(fallback);
+                          Intent tvIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("content://android.media.tv/passthrough"));
+                          tvIntent.setComponent(new ComponentName("com.sony.dtv.tvx", "com.sony.dtv.tvx.MainActivity"));
+                          tvIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(tvIntent);
                           launched = true;
-                      } catch (Exception ignored) {}
+                      } catch (Exception e) {
+                          lastError = "tvx.MainActivity: " + e.getClass().getSimpleName();
+                      }
                   }
 
                   if (!launched) {
-                      Toast.makeText(this, "Sony Input Activity not found on this firmware", Toast.LENGTH_LONG).show();
+                      Toast.makeText(this, "Failed: " + lastError, Toast.LENGTH_LONG).show();
                   }
 
                   finish();
