@@ -17,20 +17,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: actions/setup-gradle@v4
-
       - name: Generate Minimal Android Project & Build APK
         run: |
-          mkdir -p app/src/main/java/com/custom/tvsources gradle/wrapper
-
-          cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
-          distributionBase=GRADLE_USER_HOME
-          distributionPath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.5-bin.zip
-          zipStoreBase=GRADLE_USER_HOME
-          zipStorePath=wrapper/dists
-          EOF
+          mkdir -p app/src/main/java/com/custom/tvsources
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "TVSources"
@@ -144,8 +133,9 @@ jobs:
           }
           EOF
 
-          gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.5-bin.zip -o gradle.zip
+          unzip -q gradle.zip -d /opt/gradle
+          /opt/gradle/gradle-8.5/bin/gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
